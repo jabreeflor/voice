@@ -210,7 +210,7 @@ jobs:
           test -x "$APP/Contents/MacOS/whisper-server"
           codesign --verify --deep --strict --verbose=2 "$APP"
           entitlements="$RUNNER_TEMP/voice-entitlements.plist"
-          codesign -d --entitlements - "$APP" > "$entitlements"
+          codesign -d --xml --entitlements - "$APP" > "$entitlements"
           if ! /usr/libexec/PlistBuddy -c 'Print :com.apple.security.device.audio-input' "$entitlements" | grep -qx true; then
             echo "::error::Voice.app is missing the Audio Input entitlement required by the hardened runtime"
             exit 1
