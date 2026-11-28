@@ -138,8 +138,15 @@ feature flags to make macOS code compile elsewhere.
 3. `voice_core::engine::WhisperEngine` POSTs the WAV to
    `http://127.0.0.1:<port>/inference`, plus a `prompt` field built by
    `whisper_prompt` from `vocabulary.json` and the snippet triggers when
-   `contextPrompt` is on (no field at all when the prompt is empty, so the
-   request is then byte-identical to the Swift one). Production port is
+   `contextPrompt` is on (no field at all when the prompt is empty), and an
+   `audio_ctx` field from `audio_ctx_for_wav`: the encoder window shrunk to
+   2x the clip + 128 frames instead of the full 30 s, which is most of the
+   latency win on short holds (small.en: ~0.45 s -> ~0.18 s for a 3.7 s
+   clip). It is omitted for `large*` models (large-v3/turbo garble with a
+   short window), for clips without 200 ms of voice (a short window turns
+   silence into junk; the full window says `[BLANK_AUDIO]`), and once it
+   would reach 1500. With neither field the request is byte-identical to
+   the Swift one. Production port is
    `Config::SERVER_PORT` (8178). Tests use **18178** so a running app is not
    disturbed. `find_binary` searches next to the executable, `PATH`, then
    the fixed install prefixes (Homebrew, `/usr/bin`, `~/.local/bin`,
