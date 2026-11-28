@@ -48,6 +48,7 @@ on:
   pull_request:
     paths:
       - .github/workflows/release.yml
+      - crates/voice-app/Entitlements.plist
       - crates/voice-app/tauri.release.conf.json
       - scripts/release-*.mjs
   # Re-ship main by hand (e.g. after fixing a secret). Publishes from main only.
@@ -208,6 +209,12 @@ jobs:
           test -x "$APP/Contents/MacOS/voice"
           test -x "$APP/Contents/MacOS/whisper-server"
           codesign --verify --deep --strict --verbose=2 "$APP"
+          entitlements="$RUNNER_TEMP/voice-entitlements.plist"
+          codesign -d --xml --entitlements - "$APP" > "$entitlements"
+          if ! /usr/libexec/PlistBuddy -c 'Print :com.apple.security.device.audio-input' "$entitlements" | grep -qx true; then
+            echo "::error::Voice.app is missing the Audio Input entitlement required by the hardened runtime"
+            exit 1
+          fi
           if [ "$(uname -m)" = "${{ matrix.arch }}" ]; then
             "$APP/Contents/MacOS/whisper-server" --help >/dev/null
           fi
