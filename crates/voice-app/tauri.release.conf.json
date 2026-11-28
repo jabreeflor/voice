@@ -4,6 +4,7 @@
     "externalBin": ["binaries/whisper-server"],
     "createUpdaterArtifacts": true,
     "macOS": {
+      "entitlements": "Entitlements.plist",
       "signingIdentity": "-"
     }
   },
